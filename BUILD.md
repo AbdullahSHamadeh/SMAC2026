@@ -1,8 +1,12 @@
 # Family Compass web demo
 
-This GitHub Pages branch contains the static web build of the simulated Prototype 2.
-The Flutter source remains on the main branch at commit fade044b7739ca6c02af7acbd064cd735fd7122f.
+[Open the demo](https://abdullahshamadeh.github.io/SMAC2026/) · [Flutter source](https://github.com/AbdullahSHamadeh/SMAC2026/tree/12cc8f36944c9ced7d5d35a06fc2489137258ce2/prototypes/prototype-2)
 
-Demo packaging changes: Neutral sample family name; empty simulated phone and invite inputs; CanvasKit served locally.
+Built with Flutter 3.44.8 at revision 12cc8f36944c9ced7d5d35a06fc2489137258ce2. In the source directory run
 
-The demo is not connected to the Prototype 3 backend. It is not a live location tracker and does not send text messages.
+```sh
+flutter pub get --enforce-lockfile
+flutter build web --release --no-pub --no-web-resources-cdn --base-href /SMAC2026/
+```
+
+The browser uses a simulated family and scripted examples. CanvasKit and the interface fonts are hosted alongside the build. The demo has no access to GPS, SMS or the separate backend.
