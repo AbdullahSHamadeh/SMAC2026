@@ -18,7 +18,7 @@ This file tracks current work. The approved product decisions and historical Pro
 - [x] Add the approved roadmap and Prototype 2 build plan.
 - [x] Exclude caches, secrets, local SDKs, generated builds, and the unrelated website experiment.
 - [x] Create separate annotated Git tags for Prototype 1 and Prototype 2.
-- [ ] Review and merge the GitHub pull request into `main`.
+- [x] Merge the [original prototype pull request](https://github.com/AbdullahSHamadeh/SMAC2026/pull/1) into `main`.
 - [ ] Create short GitHub release notes after the pull request is merged.
 
 ## Prototype 1: frozen learning artifact
@@ -37,7 +37,9 @@ This file tracks current work. The approved product decisions and historical Pro
 - [x] Provide a neutral unknown-information branch and Request a check-in.
 - [x] Add onboarding, manual phone invitations, members, and My Sharing.
 - [x] Add portrait, compact landscape, medium-width, dark, and representative Arabic layouts.
-- [x] Pass Flutter analysis, nine widget tests, and a Web release build.
+- [x] Pass Flutter analysis, 15 widget tests and a web release build.
+- [x] Publish the [interactive demo](https://abdullahshamadeh.github.io/SMAC2026/) with a desktop guide and a mobile story picker.
+- [x] Check the Friday dinner flow, both arrival-time scenarios and the Arabic dark-mode layout in a browser.
 - [ ] Install full Xcode and CocoaPods, then pass an iOS simulator debug build.
 - [ ] Install an Android SDK and emulator, then pass an Android debug build.
 - [ ] Install and smoke-test the prototype on one named physical phone.
