@@ -1,146 +1,55 @@
 # Family Compass
 
-Family Compass helps families spend more time together and reduce everyday uncertainty through information each person chooses to share.
+[**Open the interactive demo**](https://abdullahshamadeh.github.io/SMAC2026/) · [Flutter source](prototypes/prototype-2/lib/) · [Tests](prototypes/prototype-2/test/) · [Abdullah Hamadeh](https://abdullahshamadeh.github.io/)
 
-The product has two outcomes, in this order:
+When a family starts planning dinner in a group chat, someone usually has to read every reply and work out who can make it. I built Family Compass to turn the conversation into a poll, a confirmed time and a reminder.
 
-1. Help families gather more often.
-2. Provide reassurance without turning the app into a family tracker.
+[![Family Compass with three interactive stories and the live Today screen](docs/assets/guided-demo.png)](https://abdullahshamadeh.github.io/SMAC2026/)
 
-![Family Compass Prototype 2](docs/assets/prototype-2-light.png)
+## Try it in a minute
 
-## Current status
+On a computer, pick a story beside the app. On a phone, tap **Demo stories** at the top. Each selection starts a fresh example.
 
-Prototype 2 is the current experience prototype. It is a working Flutter application with deterministic local scenarios. It does not use real GPS, SMS, push notifications, a production database, or a live AI provider.
+1. **Plan Friday dinner.** Choose **Turn into a plan**, review the proposed times and send the simulated poll. Vote, nudge and confirm. The plan includes a reminder.
+2. **Check Dad’s arrival time.** Choose **Where is Dad?** Look for the source of his update and when he shared it.
+3. **Try the same question without an update.** Compass says it has no recent information. You can request a check-in.
 
-The repository also preserves Prototype 1 as a frozen learning artifact. The two prototypes have separate source directories, Flutter versions, commits, and Git tags.
+<p>
+  <img src="docs/assets/dinner.png" width="30%" alt="A closed dinner poll with a confirmed time of 7:30 PM">
+  <img src="docs/assets/shared.png" width="30%" alt="A private answer based on an update Dad shared three minutes earlier">
+  <img src="docs/assets/private.png" width="30%" alt="The same question with no recent update and a check-in action">
+</p>
 
-## Versions
+The demo runs in the browser with fictional people and scripted replies. It uses no account, GPS, SMS, live AI service or production database. Closing the page clears the session. I used AI coding tools while building the prototypes.
 
-| Stage | Status | Purpose | Source | Git ref |
-|---|---|---|---|---|
-| Prototype 1 | Frozen | Broad five-tab exploration of the original idea | [`prototypes/prototype-1`](prototypes/prototype-1) | `prototype-1-v0.1.0` |
-| Prototype 2 | Current | Validate gathering, reassurance, privacy, and adaptive mobile structure | [`prototypes/prototype-2`](prototypes/prototype-2) | `prototype-2-v0.2.0` |
-| Prototype 3 | Planned | Functional multi-device family pilot | [`TODO.md`](TODO.md#prototype-3-functional-multi-device-pilot) | Not released |
-| Version 1 | Planned | Production consent-first core product | [`TODO.md`](TODO.md#version-1-production-release) | Not released |
-| Version 2 | Planned | Better repeated gathering, then separately approved context experiments | [`TODO.md`](TODO.md#version-2a-easier-gathering) | Not released |
+## How it works
 
-## Try Prototype 2
+| Area | Implementation |
+| --- | --- |
+| [Scenario controller](prototypes/prototype-2/lib/prototype/prototype_scenario_controller.dart) | Keeps the plan, responses, shared updates and current tab together. Starting a new story clears the old conversation. |
+| [Chat](prototypes/prototype-2/lib/features/chat/chat_screen.dart) | A proposed time stays in a draft until someone reviews the poll. |
+| [Private Compass](prototypes/prototype-2/lib/features/compass/compass_screen.dart) | Compares a permitted update with the case where no update is available. |
+| [Web guide](prototypes/prototype-2/lib/app/demo_stage.dart) | Starts stories and switches appearance or language. On narrower screens, the app takes the full width. |
+| [Test suite](prototypes/prototype-2/test/) | Covers planning, sharing, reset behavior, offline states, right-to-left layout and responsive navigation. |
 
-Install Flutter stable, then run:
+## Run the app
 
-```bash
+I tested this version with Flutter 3.44.8. Run these commands from the repository root.
+
+```sh
 cd prototypes/prototype-2
-flutter pub get
-flutter test
-flutter run
-```
-
-For a quick browser preview:
-
-```bash
-flutter run -d chrome
-```
-
-The iOS and Android runner folders are included. Native launch requires the matching Xcode or Android SDK tools on the development computer.
-
-Long press the Family Compass wordmark to switch among the prepared demo scenarios.
-
-## Prototype 2 demonstration flow
-
-1. Open Chat and turn Mom's Friday dinner message into a plan.
-2. Review the family-visible Compass draft.
-3. Send a poll for 7:00 PM and 7:30 PM.
-4. Respond, send the one allowed nudge, and confirm 7:30 PM.
-5. Review the automatic gathering reminder and volunteer to bring dessert.
-6. Open private Compass and ask where Dad is.
-7. Inspect the manual source, freshness, and Why this answer explanation.
-8. Switch to the unknown scenario and verify that Compass does not imply hidden information exists.
-
-## Try Prototype 1
-
-Prototype 1 has a Web runner and remains available for comparison:
-
-```bash
-cd prototypes/prototype-1
-flutter pub get
+flutter pub get --enforce-lockfile
+flutter analyze
 flutter test
 flutter run -d chrome
 ```
 
-Prototype 1 includes the earlier visible Journey concept, five-tab navigation, dashboard roster, AI screen, and reminders. Those choices were intentionally replaced in Prototype 2.
+The current web build passes 15 widget tests. [Build instructions and preview images](prototypes/prototype-2/README.md) explain how to reproduce the demo.
 
-## Product boundaries
+## Project history
 
-Family Compass is not intended to become:
+The [first prototype](prototypes/prototype-1/) explored a five-tab layout. The [second](prototypes/prototype-2/) concentrates on dinner planning and voluntary updates. The repository keeps the original snapshots at `prototype-1-v0.1.0` and `prototype-2-v0.2.0`. Changes to the browser demo live on the main branch.
 
-- A permanent family map
-- A hidden background tracking system
-- An AI that impersonates or answers for a family member
-- A leaderboard measuring who cares more
-- A replacement for a full general-purpose messaging platform
+The [FastAPI scaffold](family_compass_backend/) is a separate experiment for a future multi-device pilot. The public demo does not connect to it. Native iOS, Android and physical-device checks remain open.
 
-Every adult controls their own sharing. Permission checks must happen before permitted structured facts reach an AI provider.
-
-## Repository structure
-
-```text
-SMAC2026/
-├── README.md
-├── TODO.md
-├── docs/
-│   ├── PRODUCT_ROADMAP.md
-│   ├── PROTOTYPE_2_BUILD_PLAN.md
-│   └── assets/
-├── prototypes/
-│   ├── prototype-1/
-│   └── prototype-2/
-└── family_compass_backend/
-```
-
-The earlier unrelated website experiment is not included as a mobile prototype.
-
-## Documentation
-
-- [`TODO.md`](TODO.md) is the current actionable plan.
-- [`docs/PRODUCT_ROADMAP.md`](docs/PRODUCT_ROADMAP.md) is the approved full product roadmap.
-- [`docs/PROTOTYPE_2_BUILD_PLAN.md`](docs/PROTOTYPE_2_BUILD_PLAN.md) is the approved historical build plan used for Prototype 2.
-
-The build plan records the state before implementation began. Use `TODO.md` for current completion status and next work.
-
-## Backend status
-
-[`family_compass_backend`](family_compass_backend) is the provider-neutral FastAPI scaffold reserved for Prototype 3. It uses in-memory data today and is not connected to Prototype 2.
-
-```bash
-cd family_compass_backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
-uvicorn app.main:app --reload
-```
-
-The backend boundary can later connect to Firebase, a real database, notifications, and OpenAI, LM Studio, vLLM, or another compatible AI provider.
-
-## Validation status
-
-Prototype 1:
-
-- Flutter analysis passes
-- One historical dashboard widget test passes
-
-Prototype 2:
-
-- Flutter analysis passes with no issues
-- Nine interaction and adaptive-layout widget tests pass
-- Flutter Web release build succeeds
-- Portrait, compact landscape, medium width, light, dark, and Arabic right-to-left layouts were visually checked
-- Native iOS, Android, and physical-device smoke tests remain open
-
-## Versioning policy
-
-- Prototype 1 uses Flutter `0.1.0+1` and tag `prototype-1-v0.1.0`.
-- Prototype 2 uses Flutter `0.2.0+2` and tag `prototype-2-v0.2.0`.
-- Prototype tags are annotated snapshots and must not be moved.
-- Future prototypes receive their own semantic pre-release version, release notes, and immutable tag.
-- Production Version 1 starts at `1.0.0` only after the production exit gate is met.
+[Product roadmap](docs/PRODUCT_ROADMAP.md) · [Original build plan](docs/PROTOTYPE_2_BUILD_PLAN.md) · [Open work](TODO.md)

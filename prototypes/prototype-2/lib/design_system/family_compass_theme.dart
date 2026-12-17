@@ -90,6 +90,8 @@ abstract final class FamilyCompassTheme {
   }) {
     final seed = ThemeData(
       useMaterial3: true,
+      fontFamily: 'DM Sans',
+      fontFamilyFallback: const ['Noto Sans Arabic'],
       brightness: colorScheme.brightness,
       colorScheme: colorScheme,
     );

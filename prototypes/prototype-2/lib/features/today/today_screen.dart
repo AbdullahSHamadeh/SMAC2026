@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../design_system/design_system.dart';
 import '../../domain/plan_models.dart';
@@ -43,8 +44,8 @@ class TodayScreen extends StatelessWidget {
           const SizedBox(height: FamilyCompassSpacing.xs),
           Text(
             locale == 'ar'
-                ? 'ما تحتاجه العائلة اليوم، دون ضوضاء.'
-                : 'What your family needs today, without the noise.',
+                ? 'خطط اليوم وآخر أخبار عائلتك.'
+                : 'Today’s plans and updates from your family.',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -88,7 +89,14 @@ class TodayScreen extends StatelessWidget {
               SectionHeading(title: context.l10n.todayNextGathering),
               _NextGatheringCard(
                 key: const Key('today.next'),
-                details: context.l10n.todayDinnerDetails(friday, '7:30 PM'),
+                details: context.l10n.todayDinnerDetails(
+                    friday,
+                    plan.confirmedTime == null
+                        ? (locale == 'ar'
+                            ? 'وقت غير محدد'
+                            : 'a time to be decided')
+                        : DateFormat('h:mm a', 'en')
+                            .format(plan.confirmedTime!.startsAt)),
                 onView: onOpenTogether,
               ),
               const SizedBox(height: FamilyCompassSpacing.lg),

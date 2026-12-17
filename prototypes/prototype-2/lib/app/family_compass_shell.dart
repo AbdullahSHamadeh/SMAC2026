@@ -30,6 +30,7 @@ class FamilyCompassShell extends StatelessWidget {
       animation: controller,
       builder: (context, _) {
         final selected = controller.state.ui.selectedTab.clamp(0, 3);
+        final ar = Localizations.localeOf(context).languageCode == 'ar';
         return LayoutBuilder(
           builder: (context, constraints) {
             final compactHeight =
@@ -38,30 +39,33 @@ class FamilyCompassShell extends StatelessWidget {
                 constraints.maxWidth < FamilyCompassBreakpoints.compactWidth;
             final destinations = _destinations(context);
             final colors = FamilyCompassSemanticColors.of(context);
-            final content = IndexedStack(
-              index: selected,
-              children: [
-                TodayScreen(
-                  key: const PageStorageKey('screen.today'),
-                  controller: controller,
-                  onOpenChat: () => controller.selectTab(1),
-                  onOpenCompass: () => controller.selectTab(2),
-                  onOpenTogether: () => controller.selectTab(3),
-                ),
-                ChatScreen(
-                  key: const PageStorageKey('screen.chat'),
-                  controller: controller,
-                ),
-                CompassScreen(
-                  key: const PageStorageKey('screen.compass'),
-                  controller: controller,
-                ),
-                TogetherScreen(
-                  key: const PageStorageKey('screen.together'),
-                  controller: controller,
-                ),
-              ],
-            );
+            final content = _TabEntrance(
+                key: ValueKey(controller.revision),
+                tab: selected,
+                child: IndexedStack(
+                  index: selected,
+                  children: [
+                    TodayScreen(
+                      key: const PageStorageKey('screen.today'),
+                      controller: controller,
+                      onOpenChat: () => controller.selectTab(1),
+                      onOpenCompass: () => controller.selectTab(2),
+                      onOpenTogether: () => controller.selectTab(3),
+                    ),
+                    ChatScreen(
+                      key: const PageStorageKey('screen.chat'),
+                      controller: controller,
+                    ),
+                    CompassScreen(
+                      key: const PageStorageKey('screen.compass'),
+                      controller: controller,
+                    ),
+                    TogetherScreen(
+                      key: const PageStorageKey('screen.together'),
+                      controller: controller,
+                    ),
+                  ],
+                ));
 
             return PageAtmosphere(
               child: Scaffold(
@@ -71,8 +75,11 @@ class FamilyCompassShell extends StatelessWidget {
                   titleSpacing: FamilyCompassSpacing.md,
                   title: Semantics(
                     button: true,
-                    hint: 'Long press to choose a prototype scenario',
-                    child: GestureDetector(
+                    hint: ar ? 'اختر قصة تجريبية' : 'Choose a demo story',
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      key: const Key('demo.menu'),
+                      onTap: () => _showScenarioPicker(context),
                       onLongPress: () => _showScenarioPicker(context),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -86,11 +93,16 @@ class FamilyCompassShell extends StatelessWidget {
                               children: [
                                 Text(
                                   context.l10n.appName,
+                                  style: TextStyle(
+                                      fontSize:
+                                          constraints.maxWidth < 365 ? 17 : 20,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: ar ? 0 : -.5),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 if (!compactHeight)
                                   Text(
-                                    'Hamadeh Family',
+                                    ar ? 'قصص تجريبية' : 'Demo stories',
                                     style: Theme.of(context)
                                         .textTheme
                                         .labelSmall
@@ -103,6 +115,9 @@ class FamilyCompassShell extends StatelessWidget {
                               ],
                             ),
                           ),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.keyboard_arrow_down_rounded,
+                              size: 20),
                         ],
                       ),
                     ),
@@ -221,6 +236,7 @@ class FamilyCompassShell extends StatelessWidget {
   }
 
   Future<void> _showScenarioPicker(BuildContext context) async {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
     final selection = await showModalBottomSheet<PrototypeScenario>(
       context: context,
       showDragHandle: true,
@@ -236,12 +252,14 @@ class FamilyCompassShell extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Prototype scenarios',
+                ar ? 'قصص تجريبية' : 'Demo stories',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: FamilyCompassSpacing.xs),
               Text(
-                'Long-press the wordmark any time to switch a prepared family story.',
+                ar
+                    ? 'اختر قصة لإعادة ضبط العرض مع عائلة افتراضية. لا يتم إرسال رسائل حقيقية أو تتبع الموقع.'
+                    : 'Choose a story to restart with a fictional family. No messages are sent and no locations are tracked.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -260,7 +278,8 @@ class FamilyCompassShell extends StatelessWidget {
                         icon: _scenarioIcon(scenario),
                         size: 40,
                       ),
-                      title: Text(_scenarioLabel(scenario)),
+                      key: ValueKey('story.${scenario.name}'),
+                      title: Text(_scenarioLabel(scenario, ar)),
                       trailing: scenario == controller.state.scenario
                           ? Icon(
                               Icons.check_circle_rounded,
@@ -275,21 +294,33 @@ class FamilyCompassShell extends StatelessWidget {
         ),
       ),
     );
-    if (selection != null) controller.reset(selection);
+    if (selection != null && context.mounted) controller.startStory(selection);
   }
 
-  static String _scenarioLabel(PrototypeScenario scenario) =>
-      switch (scenario) {
-        PrototypeScenario.dinnerOpportunity => 'Dinner opportunity',
-        PrototypeScenario.dinnerPollOpen => 'Dinner poll open',
-        PrototypeScenario.reassuranceAtSeven => 'Reassurance with shared ETA',
-        PrototypeScenario.reassuranceUnknown => 'Reassurance with no update',
-        PrototypeScenario.todayEmpty => 'Empty Today',
-        PrototypeScenario.offlineCached => 'Offline with cached content',
-        PrototypeScenario.aiUnavailable => 'Compass unavailable',
-        PrototypeScenario.sharingPaused => 'Sharing paused',
-        PrototypeScenario.notificationDenied => 'Notifications denied',
-      };
+  static String _scenarioLabel(PrototypeScenario scenario, bool ar) => ar
+      ? switch (scenario) {
+          PrototypeScenario.dinnerOpportunity => 'خطط لعشاء الجمعة',
+          PrototypeScenario.dinnerPollOpen => 'صوّت على موعد العشاء',
+          PrototypeScenario.reassuranceAtSeven => 'تحقق من وقت وصول الأب',
+          PrototypeScenario.reassuranceUnknown => 'جرّب السؤال من دون تحديث',
+          PrototypeScenario.todayEmpty => 'يوم بلا خطط',
+          PrototypeScenario.offlineCached => 'معلومات محفوظة من دون اتصال',
+          PrototypeScenario.aiUnavailable => 'البوصلة غير متاحة',
+          PrototypeScenario.sharingPaused => 'إيقاف المشاركة مؤقتًا',
+          PrototypeScenario.notificationDenied => 'الإشعارات غير مسموحة',
+        }
+      : switch (scenario) {
+          PrototypeScenario.dinnerOpportunity => 'Plan Friday dinner',
+          PrototypeScenario.dinnerPollOpen => 'Vote on a dinner time',
+          PrototypeScenario.reassuranceAtSeven => 'Check Dad’s arrival time',
+          PrototypeScenario.reassuranceUnknown =>
+            'Try the same question without an update',
+          PrototypeScenario.todayEmpty => 'A day without plans',
+          PrototypeScenario.offlineCached => 'Offline with cached content',
+          PrototypeScenario.aiUnavailable => 'Compass unavailable',
+          PrototypeScenario.sharingPaused => 'Sharing paused',
+          PrototypeScenario.notificationDenied => 'Notifications denied',
+        };
 
   static IconData _scenarioIcon(PrototypeScenario scenario) =>
       switch (scenario) {
@@ -318,4 +349,47 @@ class _ShellDestination {
   final String label;
   final IconData icon;
   final IconData selectedIcon;
+}
+
+/// Animate only the visible surface. The IndexedStack remains mounted so
+/// switching tabs does not clear drafts or scroll positions.
+class _TabEntrance extends StatefulWidget {
+  const _TabEntrance({super.key, required this.tab, required this.child});
+  final int tab;
+  final Widget child;
+  @override
+  State<_TabEntrance> createState() => _TabEntranceState();
+}
+
+class _TabEntranceState extends State<_TabEntrance>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _animation = AnimationController(
+      vsync: this, value: 1, duration: const Duration(milliseconds: 230));
+  late final Animation<double> _curve =
+      _animation.drive(CurveTween(curve: Curves.easeOutCubic));
+  @override
+  void didUpdateWidget(_TabEntrance oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.tab != oldWidget.tab &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _animation.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _animation.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SlideTransition(
+      position:
+          Tween(begin: const Offset(0, .022), end: Offset.zero).animate(_curve),
+      child: FadeTransition(
+          opacity: Tween(begin: .55, end: 1.0).animate(_curve),
+          child: widget.child),
+    );
+  }
 }

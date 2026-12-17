@@ -23,8 +23,31 @@ class PrototypeScenarioController extends ChangeNotifier {
   static Future<void> _defaultRetry() =>
       Future<void>.delayed(const Duration(milliseconds: 550));
 
+  // Reset local widget state as well as the data on a fresh demo, even when
+  // replaying the same scenario. Ordinary tab switches keep their drafts.
+  int _revision = 0;
+  int get revision => _revision;
+
   void reset(PrototypeScenario scenario) {
+    _revision++;
     _state = _buildScenario(scenario);
+    notifyListeners();
+  }
+
+  void startStory(PrototypeScenario? scenario) {
+    final tab = switch (scenario) {
+      PrototypeScenario.dinnerOpportunity ||
+      PrototypeScenario.dinnerPollOpen =>
+        1,
+      PrototypeScenario.reassuranceAtSeven ||
+      PrototypeScenario.reassuranceUnknown =>
+        2,
+      _ => 0,
+    };
+    _revision++;
+    final initial =
+        _buildScenario(scenario ?? PrototypeScenario.dinnerOpportunity);
+    _state = initial.copyWith(ui: initial.ui.copyWith(selectedTab: tab));
     notifyListeners();
   }
 

@@ -12,10 +12,10 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  final _phoneController = TextEditingController(text: '+971 50 123 4567');
+  final _phoneController = TextEditingController();
   final _codeController = TextEditingController(text: '2468');
   final _nameController = TextEditingController(text: 'Abdullah');
-  final _inviteController = TextEditingController(text: '+971 50 987 6543');
+  final _inviteController = TextEditingController();
   int _step = 0;
   bool _inviteSent = false;
 
@@ -234,7 +234,7 @@ class _VerificationStep extends StatelessWidget {
         ),
         const SizedBox(height: FamilyCompassSpacing.sm),
         const Text(
-            'This prototype accepts the prepared number and code below.'),
+            'Use the sample code below. Leave the phone field blank.'),
         const SizedBox(height: FamilyCompassSpacing.lg),
         TextField(
           key: const Key('onboarding.phone'),
@@ -303,7 +303,7 @@ class _FamilyChoiceStepState extends State<_FamilyChoiceStep> {
                 ? const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Hamadeh Family'),
+                      Text('Demo Family'),
                       SizedBox(height: FamilyCompassSpacing.xs),
                       Text(
                           'You will be the first member and plan coordinator.'),
@@ -314,7 +314,7 @@ class _FamilyChoiceStepState extends State<_FamilyChoiceStep> {
                     children: [
                       Text('Invitation from Dad'),
                       SizedBox(height: FamilyCompassSpacing.xs),
-                      Text('Join “Hamadeh Family” with Dad, Mom, and Sara.'),
+                      Text('Join “Demo Family” with Dad, Mom, and Sara.'),
                       SizedBox(height: FamilyCompassSpacing.sm),
                       Row(
                         children: [
@@ -357,7 +357,7 @@ class _ProfileStep extends StatelessWidget {
         ),
         const SizedBox(height: FamilyCompassSpacing.sm),
         const Text(
-            'Choose your name, then invite someone by phone if you wish.'),
+            'Choose a demo name. You can skip the simulated invitation.'),
         const SizedBox(height: FamilyCompassSpacing.lg),
         TextField(
           controller: nameController,
@@ -371,7 +371,8 @@ class _ProfileStep extends StatelessWidget {
           controller: inviteController,
           keyboardType: TextInputType.phone,
           decoration: const InputDecoration(
-            labelText: 'Invite by phone number',
+            labelText: 'Simulated invite (optional)',
+            helperText:'Leave this blank. No message is sent.',
             prefixIcon: Icon(Icons.person_add_alt_1_outlined),
           ),
         ),

@@ -65,9 +65,7 @@ class SoftCard extends StatelessWidget {
         type: MaterialType.transparency,
         borderRadius: BorderRadius.circular(FamilyCompassRadii.large),
         clipBehavior: Clip.antiAlias,
-        child: onTap == null
-            ? content
-            : InkWell(onTap: onTap, child: content),
+        child: onTap == null ? content : InkWell(onTap: onTap, child: content),
       ),
     );
   }
@@ -103,35 +101,54 @@ class BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            scheme.primary,
-            scheme.primary.withValues(alpha: 0.78),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(size * 0.34),
-        boxShadow: [
-          BoxShadow(
-            color: scheme.primary.withValues(alpha: 0.22),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Icon(
-        Icons.explore_rounded,
-        color: scheme.onPrimary,
-        size: size * 0.56,
-      ),
+    return SizedBox.square(
+      dimension: size,
+      child: const CustomPaint(painter: _CompassMark()),
     );
   }
+}
+
+/// Two directions meeting at the center, matching the web app icon.
+class _CompassMark extends CustomPainter {
+  const _CompassMark();
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 100);
+    const teal = Color(0xff135850), cream = Color(0xfffbfff2);
+    const center = Offset(50, 50);
+    final brush = Paint()..color = teal;
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            const Rect.fromLTWH(0, 0, 100, 100), const Radius.circular(30)),
+        brush);
+    canvas.drawCircle(
+        center,
+        35,
+        Paint()
+          ..color = const Color(0xffa3dac6)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3.5);
+    final north = Path()
+      ..moveTo(69, 22)
+      ..lineTo(63, 61)
+      ..lineTo(31, 78)
+      ..lineTo(37, 39)
+      ..close();
+    canvas.drawPath(north, brush..color = cream);
+    final south = Path()
+      ..moveTo(31, 78)
+      ..lineTo(37, 39)
+      ..lineTo(63, 61)
+      ..close();
+    canvas.drawPath(south, brush..color = const Color(0xffffa668));
+    canvas.drawCircle(center, 8.5, brush..color = teal);
+    canvas.drawCircle(center, 4.75, brush..color = cream);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_CompassMark oldDelegate) => false;
 }
 
 class IconWell extends StatelessWidget {
@@ -405,8 +422,7 @@ class QuietLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolved =
-        color ?? Theme.of(context).colorScheme.onSurfaceVariant;
+    final resolved = color ?? Theme.of(context).colorScheme.onSurfaceVariant;
     return Row(
       children: [
         Icon(icon, size: 16, color: resolved),

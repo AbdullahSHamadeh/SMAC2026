@@ -65,6 +65,20 @@ class _CompassScreenState extends State<CompassScreen> {
   void _askDad({String? visibleQuestion}) {
     final text = (visibleQuestion ?? _inputController.text).trim();
     if (text.isEmpty) return;
+    // This is a scripted demo. Never return an unrelated person's update
+    // when a visitor types a different question.
+    final aboutDad = RegExp(r'\b(dad|father|papa)\b|أبي|ابي|بابا|والدي|الأب',
+        caseSensitive: false);
+    if (visibleQuestion == null && !aboutDad.hasMatch(text)) {
+      final ar = Localizations.localeOf(context).languageCode == 'ar';
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+            content: Text(ar
+                ? 'هذا عرض تجريبي. جرّب السؤال «أين أبي؟».'
+                : 'This demo only has a sample update for Dad. Try “Where is Dad?”')));
+      return;
+    }
     setState(() {
       _displayedQuestion = text;
       _showDadAnswer = true;
@@ -221,7 +235,8 @@ class _CompassHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface.withValues(alpha: 0.78),
         border: Border(
-          bottom: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.6)),
+          bottom:
+              BorderSide(color: colors.outlineVariant.withValues(alpha: 0.6)),
         ),
       ),
       child: Row(
@@ -442,124 +457,99 @@ class _CompassAnswerCard extends StatelessWidget {
       key: const ValueKey('compass.answer'),
       padding: const EdgeInsets.all(FamilyCompassSpacing.md),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                CircleAvatar(
-                  backgroundColor: unknown
-                      ? colors.surfaceContainerHighest
-                      : colors.secondaryContainer,
-                  foregroundColor: unknown
-                      ? colors.onSurfaceVariant
-                      : colors.onSecondaryContainer,
-                  child: Icon(
-                    unavailable
-                        ? Icons.info_outline_rounded
-                        : unknown
-                            ? Icons.help_outline_rounded
-                            : Icons.shield_outlined,
-                  ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              CircleAvatar(
+                backgroundColor: unknown
+                    ? colors.surfaceContainerHighest
+                    : colors.secondaryContainer,
+                foregroundColor: unknown
+                    ? colors.onSurfaceVariant
+                    : colors.onSecondaryContainer,
+                child: Icon(
+                  unavailable
+                      ? Icons.info_outline_rounded
+                      : unknown
+                          ? Icons.help_outline_rounded
+                          : Icons.shield_outlined,
                 ),
-                const SizedBox(width: FamilyCompassSpacing.sm),
-                Expanded(
-                  child: Text(
-                    unavailable
-                        ? 'Compass unavailable'
-                        : unknown
-                            ? 'No recent update'
-                            : 'Answer from shared information',
-                    style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(width: FamilyCompassSpacing.sm),
+              Expanded(
+                child: Text(
+                  unavailable
+                      ? 'Compass unavailable'
+                      : unknown
+                          ? 'No recent update'
+                          : 'Answer from shared information',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: FamilyCompassSpacing.md),
+          Text(answer.text, style: Theme.of(context).textTheme.bodyLarge),
+          if (answer.sourceLabel.isNotEmpty && !unknown) ...<Widget>[
+            const SizedBox(height: FamilyCompassSpacing.sm),
+            Wrap(
+              spacing: FamilyCompassSpacing.xs,
+              runSpacing: FamilyCompassSpacing.xs,
+              children: <Widget>[
+                Chip(
+                  key: const ValueKey('compass.answer.source'),
+                  avatar: const Icon(Icons.person_outline_rounded, size: 18),
+                  label: Text(answer.sourceLabel),
+                ),
+                if (answer.freshnessLabel.isNotEmpty)
+                  Chip(
+                    key: const ValueKey('compass.answer.freshness'),
+                    avatar: const Icon(Icons.schedule_outlined, size: 18),
+                    label: Text(answer.freshnessLabel),
+                  ),
+              ],
+            ),
+          ],
+          if (answer.hasPermittedInformation) ...<Widget>[
+            const SizedBox(height: FamilyCompassSpacing.sm),
+            Wrap(
+              spacing: FamilyCompassSpacing.xs,
+              runSpacing: FamilyCompassSpacing.xs,
+              children: <Widget>[
+                TextButton.icon(
+                  key: const ValueKey('compass.why'),
+                  onPressed: () => _showWhyThisAnswer(context, answer),
+                  icon: const Icon(Icons.info_outline_rounded),
+                  label: const Text('Why this answer?'),
+                ),
+                TextButton.icon(
+                  key: const ValueKey('compass.markOutdated'),
+                  onPressed: state.dadStatusMarkedOutdated
+                      ? null
+                      : controller.markDadStatusOutdated,
+                  icon: const Icon(Icons.history_toggle_off_outlined),
+                  label: Text(
+                    state.dadStatusMarkedOutdated
+                        ? 'Marked as outdated'
+                        : 'Mark as outdated',
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: FamilyCompassSpacing.md),
-            Text(answer.text, style: Theme.of(context).textTheme.bodyLarge),
-            if (answer.sourceLabel.isNotEmpty && !unknown) ...<Widget>[
-              const SizedBox(height: FamilyCompassSpacing.sm),
-              Wrap(
-                spacing: FamilyCompassSpacing.xs,
-                runSpacing: FamilyCompassSpacing.xs,
-                children: <Widget>[
-                  Chip(
-                    key: const ValueKey('compass.answer.source'),
-                    avatar: const Icon(Icons.person_outline_rounded, size: 18),
-                    label: Text(answer.sourceLabel),
-                  ),
-                  if (answer.freshnessLabel.isNotEmpty)
-                    Chip(
-                      key: const ValueKey('compass.answer.freshness'),
-                      avatar: const Icon(Icons.schedule_outlined, size: 18),
-                      label: Text(answer.freshnessLabel),
-                    ),
-                ],
+            if (canDraftPlanChange && !state.hasPendingPlanChange) ...<Widget>[
+              const SizedBox(height: FamilyCompassSpacing.xs),
+              FilledButton.icon(
+                key: const ValueKey('compass.planChange.draft'),
+                onPressed: controller.draftPlanChange,
+                icon: const Icon(Icons.edit_calendar_outlined),
+                label: Text(answer.actionLabel ?? 'Draft a change to 7:30'),
               ),
             ],
-            if (answer.hasPermittedInformation) ...<Widget>[
-              const SizedBox(height: FamilyCompassSpacing.sm),
-              Wrap(
-                spacing: FamilyCompassSpacing.xs,
-                runSpacing: FamilyCompassSpacing.xs,
-                children: <Widget>[
-                  TextButton.icon(
-                    key: const ValueKey('compass.why'),
-                    onPressed: () => _showWhyThisAnswer(context, answer),
-                    icon: const Icon(Icons.info_outline_rounded),
-                    label: const Text('Why this answer?'),
-                  ),
-                  TextButton.icon(
-                    key: const ValueKey('compass.markOutdated'),
-                    onPressed: state.dadStatusMarkedOutdated
-                        ? null
-                        : controller.markDadStatusOutdated,
-                    icon: const Icon(Icons.history_toggle_off_outlined),
-                    label: Text(
-                      state.dadStatusMarkedOutdated
-                          ? 'Marked as outdated'
-                          : 'Mark as outdated',
-                    ),
-                  ),
-                ],
-              ),
-              if (canDraftPlanChange &&
-                  !state.hasPendingPlanChange) ...<Widget>[
-                const SizedBox(height: FamilyCompassSpacing.xs),
-                FilledButton.icon(
-                  key: const ValueKey('compass.planChange.draft'),
-                  onPressed: controller.draftPlanChange,
-                  icon: const Icon(Icons.edit_calendar_outlined),
-                  label: Text(answer.actionLabel ?? 'Draft a change to 7:30'),
-                ),
-              ],
-              if (state.dadStatusMarkedOutdated) ...<Widget>[
-                const SizedBox(height: FamilyCompassSpacing.xs),
-                OutlinedButton.icon(
-                  key: const ValueKey('compass.requestCheckIn.afterOutdated'),
-                  onPressed: state.checkInState == CheckInState.none
-                      ? controller.requestCheckIn
-                      : null,
-                  icon: const Icon(Icons.mark_chat_unread_outlined),
-                  label: Text(
-                    state.checkInState == CheckInState.none
-                        ? 'Request a check-in'
-                        : 'Check-in requested',
-                  ),
-                ),
-              ],
-              if (canDraftReminder) ...<Widget>[
-                const SizedBox(height: FamilyCompassSpacing.xs),
-                OutlinedButton.icon(
-                  key: const ValueKey('compass.reminder.draftAction'),
-                  onPressed: controller.draftSeparateReminder,
-                  icon: const Icon(Icons.alarm_add_outlined),
-                  label: const Text('Draft a personal dessert reminder'),
-                ),
-              ],
-            ] else if (state.aiAvailable) ...<Widget>[
-              const SizedBox(height: FamilyCompassSpacing.md),
-              FilledButton.icon(
-                key: const ValueKey('compass.requestCheckIn'),
+            if (state.dadStatusMarkedOutdated) ...<Widget>[
+              const SizedBox(height: FamilyCompassSpacing.xs),
+              OutlinedButton.icon(
+                key: const ValueKey('compass.requestCheckIn.afterOutdated'),
                 onPressed: state.checkInState == CheckInState.none
                     ? controller.requestCheckIn
                     : null,
@@ -571,7 +561,31 @@ class _CompassAnswerCard extends StatelessWidget {
                 ),
               ),
             ],
+            if (canDraftReminder) ...<Widget>[
+              const SizedBox(height: FamilyCompassSpacing.xs),
+              OutlinedButton.icon(
+                key: const ValueKey('compass.reminder.draftAction'),
+                onPressed: controller.draftSeparateReminder,
+                icon: const Icon(Icons.alarm_add_outlined),
+                label: const Text('Draft a personal dessert reminder'),
+              ),
+            ],
+          ] else if (state.aiAvailable) ...<Widget>[
+            const SizedBox(height: FamilyCompassSpacing.md),
+            FilledButton.icon(
+              key: const ValueKey('compass.requestCheckIn'),
+              onPressed: state.checkInState == CheckInState.none
+                  ? controller.requestCheckIn
+                  : null,
+              icon: const Icon(Icons.mark_chat_unread_outlined),
+              label: Text(
+                state.checkInState == CheckInState.none
+                    ? 'Request a check-in'
+                    : 'Check-in requested',
+              ),
+            ),
           ],
+        ],
       ),
     );
   }
@@ -678,33 +692,33 @@ class _PlanChangeDraftCard extends StatelessWidget {
       color: colors.secondaryContainer,
       padding: const EdgeInsets.all(FamilyCompassSpacing.md),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              'Plan change draft',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: colors.onSecondaryContainer,
-                  ),
-            ),
-            const SizedBox(height: FamilyCompassSpacing.xs),
-            Text(
-              'Friday family dinner: 7:00 PM → 7:30 PM',
-              style: TextStyle(color: colors.onSecondaryContainer),
-            ),
-            const SizedBox(height: FamilyCompassSpacing.xs),
-            Text(
-              'Review this change before updating the family plan.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSecondaryContainer,
-                  ),
-            ),
-            const SizedBox(height: FamilyCompassSpacing.sm),
-            FilledButton(
-              key: const ValueKey('compass.planChange.apply'),
-              onPressed: onApply,
-              child: const Text('Confirm change'),
-            ),
-          ],
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'Plan change draft',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: colors.onSecondaryContainer,
+                ),
+          ),
+          const SizedBox(height: FamilyCompassSpacing.xs),
+          Text(
+            'Friday family dinner: 7:00 PM → 7:30 PM',
+            style: TextStyle(color: colors.onSecondaryContainer),
+          ),
+          const SizedBox(height: FamilyCompassSpacing.xs),
+          Text(
+            'Review this change before updating the family plan.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.onSecondaryContainer,
+                ),
+          ),
+          const SizedBox(height: FamilyCompassSpacing.sm),
+          FilledButton(
+            key: const ValueKey('compass.planChange.apply'),
+            onPressed: onApply,
+            child: const Text('Confirm change'),
+          ),
+        ],
       ),
     );
   }
@@ -723,34 +737,34 @@ class _ManualReminderDraftCard extends StatelessWidget {
       color: colors.secondaryContainer,
       padding: const EdgeInsets.all(FamilyCompassSpacing.md),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              'Personal reminder draft',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: colors.onSecondaryContainer,
-                  ),
-            ),
-            const SizedBox(height: FamilyCompassSpacing.xs),
-            Text(
-              'Buy dessert · Friday at 5:00 PM',
-              style: TextStyle(color: colors.onSecondaryContainer),
-            ),
-            const SizedBox(height: FamilyCompassSpacing.xxs),
-            Text(
-              'This is private and has not been created yet.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSecondaryContainer,
-                  ),
-            ),
-            const SizedBox(height: FamilyCompassSpacing.sm),
-            FilledButton.icon(
-              key: const ValueKey('compass.reminder.confirm'),
-              onPressed: controller.confirmSeparateReminder,
-              icon: const Icon(Icons.alarm_add_outlined),
-              label: const Text('Confirm reminder'),
-            ),
-          ],
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'Personal reminder draft',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: colors.onSecondaryContainer,
+                ),
+          ),
+          const SizedBox(height: FamilyCompassSpacing.xs),
+          Text(
+            'Buy dessert · Friday at 5:00 PM',
+            style: TextStyle(color: colors.onSecondaryContainer),
+          ),
+          const SizedBox(height: FamilyCompassSpacing.xxs),
+          Text(
+            'This is private and has not been created yet.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.onSecondaryContainer,
+                ),
+          ),
+          const SizedBox(height: FamilyCompassSpacing.sm),
+          FilledButton.icon(
+            key: const ValueKey('compass.reminder.confirm'),
+            onPressed: controller.confirmSeparateReminder,
+            icon: const Icon(Icons.alarm_add_outlined),
+            label: const Text('Confirm reminder'),
+          ),
+        ],
       ),
     );
   }
@@ -794,8 +808,7 @@ class _ConfirmationCard extends StatelessWidget {
                       ),
                 ),
                 const SizedBox(height: FamilyCompassSpacing.xxs),
-                Text(body,
-                    style: TextStyle(color: colors.onPrimaryContainer)),
+                Text(body, style: TextStyle(color: colors.onPrimaryContainer)),
               ],
             ),
           ),

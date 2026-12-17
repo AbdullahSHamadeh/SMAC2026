@@ -22,3 +22,13 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  fonts:
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans.ttf
+    - family: Noto Sans Arabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic.ttf
+  assets:
+    - assets/fonts/dmsans-LICENSE.txt
+    - assets/fonts/notosansarabic-LICENSE.txt

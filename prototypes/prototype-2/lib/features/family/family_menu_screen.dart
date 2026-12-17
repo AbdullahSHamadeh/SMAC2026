@@ -52,7 +52,7 @@ class _FamilyMenuScreenState extends State<FamilyMenuScreen> {
                             'Abdullah',
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
-                          const Text('Hamadeh Family · Adult account'),
+                          const Text('Demo Family · Adult account'),
                         ],
                       ),
                     ),
@@ -99,7 +99,7 @@ class _FamilyMenuScreenState extends State<FamilyMenuScreen> {
                 child: ListTile(
                   leading: const Icon(Icons.schedule_send_outlined),
                   title: const Text('Invitation pending'),
-                  subtitle: const Text('+971 50 ••• •543 · expires in 3 days'),
+                  subtitle: const Text('Demo invitation · expires in 3 days'),
                   trailing: TextButton(
                     onPressed: () => setState(() => _invitePending = false),
                     child: const Text('Cancel'),
@@ -190,7 +190,7 @@ class _FamilyMenuScreenState extends State<FamilyMenuScreen> {
   }
 
   Future<void> _showInviteSheet(BuildContext context) async {
-    final phone = TextEditingController(text: '+971 50 987 6543');
+    final phone = TextEditingController();
     final sent = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -208,7 +208,7 @@ class _FamilyMenuScreenState extends State<FamilyMenuScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Invite to Hamadeh Family',
+                'Invite to Demo Family',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: FamilyCompassSpacing.xs),
@@ -221,7 +221,8 @@ class _FamilyMenuScreenState extends State<FamilyMenuScreen> {
                 autofocus: true,
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(
-                  labelText: 'Phone number',
+                  labelText: 'Demo number (optional)',
+                  helperText: 'Leave this blank. No message is sent.',
                   prefixIcon: Icon(Icons.phone_outlined),
                 ),
               ),

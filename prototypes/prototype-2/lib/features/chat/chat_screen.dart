@@ -240,7 +240,7 @@ class _ChatHeader extends StatelessWidget {
                 Text(
                   isOffline
                       ? 'Cached family conversation'
-                      : 'The Hamadeh family',
+                      : 'The demo family',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
